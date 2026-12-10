@@ -1,4 +1,5 @@
 local lib = {}
+local notifications = {}
 local pages = {}
 local sections = {}
 
@@ -46,21 +47,23 @@ utility.fixtable = function(t)
 end
 
 lib.__index = lib
+notifications.__index = notifications
 pages.__index = pages
 sections.__index = sections
 
 function lib:new(props)
+	props = props or {}
 	local size = props.size or Vector2.new(716,520)
 	local name = props.name or "new ui"
 	local font = props.font or Enum.Font.Ubuntu
 	local textsize = props.textsize or 14
 	local icon = props.icon or ""
-	
+
 	size = utility.mobilesize(size)
 	textsize = utility.mobilefontsize(textsize)
-	
+
 	local window = {["size"] = size,["key"] = Enum.KeyCode.RightShift}
-	
+
 	local screen = Instance.new("ScreenGui",cre)
 	screen.Name = tostring(math.random(0,999999))..tostring(math.random(0,999999))
 	screen.ResetOnSpawn = false
@@ -72,110 +75,99 @@ function lib:new(props)
 			screen.Enabled = not screen.Enabled
 		end
 	end)
-	
+
 	local screennotification = Instance.new("ScreenGui",cre)
 	screennotification.Name = tostring(math.random(0,999999))..tostring(math.random(0,999999))
 	screennotification.ResetOnSpawn = false
 	screennotification.DisplayOrder = 101
 	screennotification.ZIndexBehavior = Enum.ZIndexBehavior.Global
-	
-	local notificationframe = Instance.new("Frame",screennotification)
-	notificationframe.BackgroundTransparency = 1
-	notificationframe.AnchorPoint = Vector2.new(1, 1)
-	notificationframe.BorderSizePixel = 0
-	notificationframe.Position = UDim2.new(1, 0, 1, 0)
-	notificationframe.Size = UDim2.new(0, utility.mobilenumber(200), 0, 1)
-	
-	local UIListLayout = Instance.new("UIListLayout",notificationframe)
-	UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
-	UIListLayout.Padding = UDim.new(6, 0)
-	
+
 	local outline = Instance.new("Frame",screen)
 	outline.AnchorPoint = Vector2.new(0.5, 0.5)
 	outline.BackgroundColor3 = Color3.fromRGB(40,40,40)
 	outline.BorderSizePixel = 0
 	outline.Position = UDim2.new(0, screen.AbsoluteSize.X/2, 0, screen.AbsoluteSize.Y/2)
 	outline.Size = UDim2.new(0,size.X,0,size.Y)
-	
+
 	local UICorner = Instance.new("UICorner",outline)
-	
+
 	UICorner.CornerRadius = UDim.new(0.02, 0)
-	UIStroke = Instance.new("UIStroke",outline)
+	local UIStroke = Instance.new("UIStroke",outline)
 	UIStroke.Transparency = 0.85
 	UIStroke.Thickness = 2
 	UIStroke.Color = Color3.fromRGB(20,20,20)
-	UIShadow = Instance.new("UIShadow",outline)
+	local UIShadow = Instance.new("UIShadow",outline)
 	UIShadow.BlurRadius = UDim.new(0.08,0)
 	UIShadow.Color = Color3.fromRGB(20,20,20)
 	UIShadow.Transparency = 0
-	
+
 	local title = Instance.new("Frame",outline)
 	title.BackgroundTransparency = 1
 	title.BorderSizePixel = 0
 	title.Size = UDim2.new(1, 0, 0.132692307, 0)
-	
+
 	local RunService = game:GetService("RunService")
 
-local dragging = false
-local dragStart
-local startPos
-local targetPos = outline.Position
+	local dragging = false
+	local dragStart
+	local startPos
+	local targetPos = outline.Position
 
-title.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1
-	or input.UserInputType == Enum.UserInputType.Touch then
-		dragging = true
-		dragStart = input.Position
-		startPos = outline.Position
-		targetPos = outline.Position
-	end
-end)
+	title.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = outline.Position
+			targetPos = outline.Position
+		end
+	end)
 
-title.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1
-	or input.UserInputType == Enum.UserInputType.Touch then
-		dragging = false
-	end
-end)
+	title.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
 
-UserInputService.InputChanged:Connect(function(input)
-	if not dragging then
-		return
-	end
+	UserInputService.InputChanged:Connect(function(input)
+		if not dragging then
+			return
+		end
 
-	if input.UserInputType == Enum.UserInputType.MouseMovement
-	or input.UserInputType == Enum.UserInputType.Touch then
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
 
-		local delta = input.Position - dragStart
+			local delta = input.Position - dragStart
 
-		targetPos = UDim2.new(
-			startPos.X.Scale,
-			math.clamp(
-				startPos.X.Offset + delta.X,
-				outline.Size.X.Offset / 2,
-				screen.AbsoluteSize.X - outline.Size.X.Offset / 2
-			),
-			startPos.Y.Scale,
-			math.clamp(
-				startPos.Y.Offset + delta.Y,
-				outline.Size.Y.Offset / 2,
-				screen.AbsoluteSize.Y - outline.Size.Y.Offset / 2
+			targetPos = UDim2.new(
+				startPos.X.Scale,
+				math.clamp(
+					startPos.X.Offset + delta.X,
+					outline.Size.X.Offset / 2,
+					screen.AbsoluteSize.X - outline.Size.X.Offset / 2
+				),
+				startPos.Y.Scale,
+				math.clamp(
+					startPos.Y.Offset + delta.Y,
+					outline.Size.Y.Offset / 2,
+					screen.AbsoluteSize.Y - outline.Size.Y.Offset / 2
+				)
 			)
-		)
-	end
-end)
+		end
+	end)
 
-RunService.RenderStepped:Connect(function(dt)
-	outline.Position = outline.Position:Lerp(targetPos, math.clamp(dt * 20, 0, 1))
-end)
-	
+	RunService.RenderStepped:Connect(function(dt)
+		outline.Position = outline.Position:Lerp(targetPos, math.clamp(dt * 20, 0, 1))
+	end)
+
 	local ImageLabel = Instance.new("ImageLabel",title)
 	ImageLabel.BackgroundTransparency = 1
 	ImageLabel.BorderSizePixel = 0
 	ImageLabel.Position = UDim2.new(0.0139664803, 0, 0.144927531, 0)
 	ImageLabel.Size = UDim2.new(0.0684357509, 0, 0.710144937, 0)
 	ImageLabel.Image = icon
-	
+
 	local TextLabel = Instance.new("TextLabel",title)
 	TextLabel.BackgroundTransparency = 1
 	TextLabel.BorderSizePixel = 0
@@ -186,7 +178,7 @@ end)
 	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	TextLabel.TextSize = textsize
 	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-	
+
 	local tabs = Instance.new("Frame",outline)
 	local tabslist = Instance.new("ScrollingFrame",tabs)
 	local UIListLayout = Instance.new("UIListLayout",tabslist)
@@ -205,17 +197,17 @@ end)
 	tabslist.ScrollingDirection = Enum.ScrollingDirection.Y
 	tabslist.CanvasSize = UDim2.new(0, 0, 0, 0)
 	tabslist.ScrollBarThickness = 6
-	
+
 	UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	UIListLayout.Padding = UDim.new(0.02, 0)
 	UIPadding.PaddingTop = UDim.new(0.02, 0)
-	
+
 	local content = Instance.new("Frame",outline)
 	content.BackgroundTransparency = 1
 	content.BorderSizePixel = 0
 	content.Position = UDim2.new(0.0963687152, 0, 0.132692277, 0)
 	content.Size = UDim2.new(0.90363127, 0, 0.867307663, 0)
-	
+
 	local mobilescreen = nil
 	if isMobile then
 		mobilescreen = Instance.new("ScreenGui",cre)
@@ -244,7 +236,7 @@ end)
 				screen.Enabled = not screen.Enabled
 			end
 		end)
-		
+
 		local dragging2 = false
 		local dragStart2
 		local startPos2 =ImageButton.Position
@@ -252,7 +244,7 @@ end)
 
 		ImageButton.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch then
+				or input.UserInputType == Enum.UserInputType.Touch then
 				dragging2 = true
 				dragStart2 = input.Position
 				startPos2 = ImageButton.Position
@@ -262,7 +254,7 @@ end)
 
 		ImageButton.InputEnded:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1
-			or input.UserInputType == Enum.UserInputType.Touch then
+				or input.UserInputType == Enum.UserInputType.Touch then
 				dragging2 = false
 			end
 		end)
@@ -271,12 +263,12 @@ end)
 			if not dragging2 then
 				return
 			end
-		
+
 			if input.UserInputType == Enum.UserInputType.MouseMovement
-			or input.UserInputType == Enum.UserInputType.Touch then
-			
+				or input.UserInputType == Enum.UserInputType.Touch then
+
 				local delta = input.Position - dragStart2
-			
+
 				targetPos2 = UDim2.new(
 					startPos2.X.Scale,
 					math.clamp(
@@ -298,14 +290,14 @@ end)
 			ImageButton.Position = ImageButton.Position:Lerp(targetPos2, math.clamp(dt * 30, 0, 1))
 		end)
 	end
-	
+
 	window = {
 		["screen"] = screen,
 		["outline"] = outline,
 		["tabs"] = tabslist,
 		["mobilescreen"] = mobilescreen,
 		["textsize"] = textsize,
-		["notifications"] = notificationframe,
+		["notificationsscreen"] = screennotification,
 		["content"] = content,
 		["size"] = size,
 		["key"] = Enum.KeyCode.RightShift,
@@ -313,9 +305,10 @@ end)
 		["block"] = {},
 		["font"] = font,
 		["icon"] = icon,
-		["tabslist"] = {}
+		["tabslist"] = {},
+		["extrauiforstuff"] = {}
 	}
-	
+
 	setmetatable(window, lib)
 	return window
 end
@@ -362,57 +355,72 @@ function lib:delete()
 		end
 	end
 end
-function lib:notification(props)
+function lib:createframenotification(props)
 	props = props or {}
 	local window = self
+	local pos = props.pos or UDim2.new(0.5,0,0.55,0)
+	local notificationframe = Instance.new("Frame",window.notificationsscreen)
+	notificationframe.BackgroundTransparency = 1
+	notificationframe.AnchorPoint = Vector2.new(0.5, 0)
+	notificationframe.BorderSizePixel = 0
+	notificationframe.Position = pos
+	notificationframe.Size = UDim2.new(0, 2, 0, 2)
+	local UIListLayout = Instance.new("UIListLayout",notificationframe)
+	UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	UIListLayout.Padding = UDim.new(0, 2)
+	local notification = {
+		["window"] = window,
+		["outline"] = notificationframe
+	}
+
+	setmetatable(notification, notifications)
+	return notification
+end
+function notifications:notification(props)
+	props = props or {}
+	local window = self.window
+	local notification = self
 	local text = props.text or "Text"
 	local timeout = props.time or 3
-	--local side = props.side and props.side:lower() or "right"
-	
-	local Frame = Instance.new("Frame",window.notifications)
-	local content = Instance.new("Frame",Frame)
-	local TextLabel = Instance.new("TextLabel",content)
-	local UICorner = Instance.new("UICorner",content)
-
-	Frame.AnchorPoint = Vector2.new(0, 1)
-	Frame.BackgroundTransparency = 1
-	Frame.BorderSizePixel = 0
-	Frame.Size = UDim2.new(1, 0, utility.mobilenumber(50.8330002), 0)
-
-	content.BackgroundColor3 = Color3.fromRGB(40,40,40)
-	content.BorderSizePixel = 0
-	content.Position = UDim2.new(1, 0, 0, 0)
-	content.Size = UDim2.new(1, 0, 1, 0)
-
-	TextLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	TextLabel.BackgroundTransparency = 1.000
-	TextLabel.BorderSizePixel = 0
-	TextLabel.Position = UDim2.new(0.5, 0, 0.5, 0)
-	TextLabel.Size = UDim2.new(0.949999988, 0, 0.899999976, 0)
-	TextLabel.Font = window.font
-	TextLabel.Text = text
-	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-	TextLabel.TextScaled = true
-	TextLabel.TextWrapped = true
-	TextLabel.TextXAlignment = Enum.TextXAlignment.Right
-	TextLabel.TextYAlignment = Enum.TextYAlignment.Top
-
-	UICorner.CornerRadius = UDim.new(0.1, 0)
-	
-	content:TweenPosition(UDim2.new(0, 0, 0, 0),Enum.EasingDirection.Out,Enum.EasingStyle.Quad,0.3)
+	local outline = Instance.new("Frame",notification.outline)
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text = text
+	params.Font = Font.fromEnum(window.font)
+	params.Size = window.textsize
+	params.Width = 10000
+	outline.BackgroundTransparency = 0.1
+	outline.BackgroundColor3 = window.outline.BackgroundColor3
+	outline.Size = UDim2.new(0, 1, 0, 27)
+	outline.ClipsDescendants = true
+	local UIShadow = Instance.new("UIShadow",outline)
+	UIShadow.ShowBehindParent = false
+	UIShadow.BlurRadius = UDim.new(0, 20)
+	local UICorner = Instance.new("UICorner",outline)
+	UICorner.CornerRadius = UDim.new(0,6)
+	local textlabel = Instance.new("TextLabel",outline)
+	textlabel.BackgroundTransparency = 1
+	textlabel.Size = UDim2.new(0, 500, 1, 0)
+	textlabel.AnchorPoint = Vector2.new(0.5, 0)
+	textlabel.Position = UDim2.new(0.5, 0, 0, 0)
+	textlabel.Text = text
+	textlabel.TextSize = window.textsize
+	textlabel.Font = window.font
+	textlabel.TextColor3 = Color3.new(1,1,1)
+	outline:TweenSize(UDim2.new(0, game:GetService("TextService"):GetTextBoundsAsync(params).X + 20, 0, 26),Enum.EasingDirection.Out,Enum.EasingStyle.Quad,0.15)
 	task.spawn(function()
-		task.wait(timeout+0.3)
-		content:TweenPosition(UDim2.new(1, 0, 0, 0),Enum.EasingDirection.In,Enum.EasingStyle.Quad,0.3)
-		task.wait(0.3)
-		Frame:Destroy()
+		task.wait(timeout)
+		outline:TweenSize(UDim2.new(0, 0, 0, 27),Enum.EasingDirection.Out,Enum.EasingStyle.Quad,0.2)
+		task.wait(0.19)
+		outline:Destroy()
 	end)
 end
 function lib:page(props)
+	props = props or {}
 	local window = self
-	local icon = props.icon or ""
-	
+	local text = props.text or "new ui"
+
 	local page = {}
-	
+
 	local ImageButton = Instance.new("TextButton",window.tabs)
 	local UICorner = Instance.new("UICorner",ImageButton)
 
@@ -421,22 +429,22 @@ function lib:page(props)
 	ImageButton.AutoButtonColor = false
 	ImageButton.BorderSizePixel = 0
 	ImageButton.Size = UDim2.new(0.507246375, 0, 0.077605322, 0)
-  ImageButton.TextScaled = true
-  ImageButton.Font = window.font
-  ImageButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-	ImageButton.Text = props.text or "new ui"
+	ImageButton.TextScaled = true
+	ImageButton.Font = window.font
+	ImageButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	ImageButton.Text = text
 
 	window.block[ImageButton] = true
 
 	UICorner.CornerRadius = UDim.new(0.075000003, 0)
 	UICorner.Parent = ImageButton
-	
+
 	local content = Instance.new("Frame",window.content)
 	content.Visible = false
 	content.BackgroundTransparency = 1
 	content.BorderSizePixel = 0
 	content.Size = UDim2.new(1, 0, 1, 0)
-	
+
 	local left = Instance.new("ScrollingFrame",content)
 	left.BackgroundTransparency = 1
 	left.BorderSizePixel = 0
@@ -448,7 +456,7 @@ function lib:page(props)
 	left.VerticalScrollBarPosition = Enum.VerticalScrollBarPosition.Left
 
 	Instance.new("UIListLayout",left)
-	
+
 	local right = Instance.new("ScrollingFrame",content)
 	right.BackgroundTransparency = 1
 	right.BorderSizePixel = 0
@@ -458,24 +466,23 @@ function lib:page(props)
 	right.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	right.ScrollingDirection = Enum.ScrollingDirection.Y
 	right.ScrollBarThickness = 6
-	
+
 	Instance.new("UIListLayout",right)
-	
+
 	page = {
 		["button"] = ImageButton,
 		["content"] = content,
 		["left"] = left,
 		["right"] = right,
 		["lib"] = lib,
-		["window"] = window,
-		["icon"] = icon
+		["window"] = window
 	}
 	setmetatable(page,pages)
-	
+
 	ImageButton.MouseButton1Click:Connect(function()
 		page:openpage()
 	end)
-	
+
 	return page
 end
 function pages:openpage()
@@ -487,17 +494,23 @@ function pages:openpage()
 			end)
 		end
 		page.content.Visible = true
+		for obj,_ in pairs(page.window.extrauiforstuff) do
+			pcall(function()
+				obj.Visible = false
+			end)
+		end
 	end
 end
 function pages:section(props)
+	props = props or {}
 	local page = self
 	local name = props.name or "new ui"
 	local side = props.side or "left"
-	
+
 	local sidecontent = page[side]
-	
+
 	local section = {}
-	
+
 	local Frame = Instance.new("Frame",sidecontent)
 	local UICorner = Instance.new("UICorner",Frame)
 	local TextLabel = Instance.new("TextLabel",Frame)
@@ -529,7 +542,7 @@ function pages:section(props)
 	content.BorderSizePixel = 0
 	content.Position = UDim2.new(0, 10, 0, utility.mobilenumber(33))
 	content.Size = UDim2.new(1, -20, 0, 1)
-	
+
 	section = {
 		["name"] = name,
 		["side"] = side,
@@ -557,21 +570,22 @@ function sections:updatesize()
 	end
 end
 function sections:button(props)
+	props = props or {}
 	local section = self
 	local name = props.name or "new ui"
 	local callback = props.callback or function()end
-	
+
 	local button = {}
 	function button:click()
 		pcall(function()
 			callback()
 		end)
 	end
-	
+
 	local Frame = Instance.new("Frame",section.content)
 	local TextButton = Instance.new("TextButton",Frame)
 	local UICorner = Instance.new("UICorner",TextButton)
-	
+
 	section.window.block[Frame] = true
 	section.window.block[TextButton] = true
 
@@ -592,48 +606,54 @@ function sections:button(props)
 	TextButton.TextSize = section.window.textsize
 
 	UICorner.CornerRadius = UDim.new(0.1, 0)
-	
+
 	TextButton.MouseButton1Click:Connect(function()
+		for obj,_ in pairs(section.window.extrauiforstuff) do
+			pcall(function()
+				obj.Visible = false
+			end)
+		end
 		pcall(function()
 			callback()
 		end)
 	end)
-	
+
 	section:updatesize()
-	
+
 	button = {
 		["lib"] = section.lib,
 		["window"] = section.window
 	}
-	
+
 	return button
 end
 function sections:toggle(props)
+	props = props or {}
 	local section = self
-	
+
 	local callback = props.callback or function()end
 	local name = props.name or "new ui"
 	local def = props.def or false
-	
+
 	local x = def
-	
+
 	if def == true then
 		pcall(function()
 			callback(x)
 		end)
 	end
-	
+
 	local toggle = {}
-	
+
 	local Frame = Instance.new("Frame",section.content)
 	local button = Instance.new("ImageButton",Frame)
 	local UICorner = Instance.new("UICorner",button)
 	local TextLabel = Instance.new("TextLabel",Frame)
-	
+
 	section.window.block[Frame] = true
 	section.window.block[button] = not x
 	section.window.block[TextLabel] = true
-	
+
 	Frame.BackgroundTransparency = 1
 	Frame.BorderSizePixel = 0
 	Frame.Size = UDim2.new(1, 0, 0, utility.mobilenumber(25))
@@ -657,8 +677,13 @@ function sections:toggle(props)
 	TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	TextLabel.TextSize = section.window.textsize
 	TextLabel.TextXAlignment = Enum.TextXAlignment.Left
-	
+
 	button.MouseButton1Click:Connect(function()
+		for obj,_ in pairs(section.window.extrauiforstuff) do
+			pcall(function()
+				obj.Visible = false
+			end)
+		end
 		x = not x
 		section.window.block[button] = not x
 		button.BackgroundColor3 = x and Color3.fromRGB(230,230,230) or Color3.fromRGB(100,100,100)
@@ -666,9 +691,9 @@ function sections:toggle(props)
 			callback(x)
 		end)
 	end)
-	
+
 	section:updatesize()
-	
+
 	toggle = {
 		["lib"] = section.lib,
 		["window"] = section.window
@@ -684,27 +709,28 @@ function sections:toggle(props)
 	return toggle
 end
 function sections:slider(props)
+	props = props or {}
 	local section = self
-	
+
 	local callback = props.callback or function()end
 	local name = props.name or "new ui"
 	local min = props.min or 0
 	local max = props.max or 1
 	local def = props.def or 0.5
 	local rounding = props.rounding or props.Rounding or props.round or props.Round or props.decimals or props.Decimals or false
-	
+
 	local x = def
 	local last = x
-	
+
 	local slider = {}
-	
+
 	local Frame = Instance.new("Frame",section.content)
 	local TextLabel = Instance.new("TextLabel",Frame)
 	local Frame_2 = Instance.new("Frame",Frame)
 	local TextLabel_2 = Instance.new("TextLabel",Frame_2)
 	local UICorner = Instance.new("UICorner",Frame_2)
 	local Frame_3 = Instance.new("Frame",Frame_2)
-	
+
 	section.window.block[Frame] = true
 	section.window.block[TextLabel] = true
 	section.window.block[Frame_2] = true
@@ -730,7 +756,7 @@ function sections:slider(props)
 	Frame_2.BorderSizePixel = 0
 	Frame_2.Position = UDim2.new(0.0309597515, 0, 0.514285743, 0)
 	Frame_2.Size = UDim2.new(0.93808049, 0, 0.285714298, 0)
-	
+
 	TextLabel_2.BackgroundTransparency = 1.000
 	TextLabel_2.BorderSizePixel = 0
 	TextLabel_2.Size = UDim2.new(1, 0, 1, 0)
@@ -746,7 +772,7 @@ function sections:slider(props)
 	Frame_3.BackgroundColor3 = Color3.fromRGB(255,255,255)
 	Frame_3.BorderSizePixel = 0
 	Frame_3.Size = UDim2.new(math.clamp((x - min) / (max - min),0,1), 0, 1, 0)
-	
+
 	local dragging = false
 
 	Frame_2.InputBegan:Connect(function(input)
@@ -762,7 +788,7 @@ function sections:slider(props)
 			dragging = false
 		end
 	end)
-	
+
 	UserInputService.InputChanged:Connect(function(input)
 		if not dragging then
 			return
@@ -804,12 +830,13 @@ function sections:slider(props)
 		end
 	end
 	section:updatesize()
-	
+
 	return slider
 end
 function sections:dropdown(props)
+	props = props or {}
 	local section = self
-	
+
 	local name = props.name or props.Name or props.page or props.Page or props.pagename or props.Pagename or props.PageName or props.pageName or "new ui"
 	local def = props.def or props.Def or props.default or props.Default or ""
 	local max = props.max or props.Max or props.maximum or props.Maximum or 4
@@ -873,21 +900,30 @@ function sections:dropdown(props)
 	TextLabel_2.TextColor3 = Color3.fromRGB(255, 255, 255)
 	TextLabel_2.TextSize = section.window.textsize
 	TextLabel_2.TextXAlignment = Enum.TextXAlignment.Left
-	
+
 	local OverFrame = Instance.new("Frame",section.window.screen)
+	
+	section.window.extrauiforstuff[OverFrame] = true
+	
 	local OverScrollingFrame = Instance.new("ScrollingFrame",OverFrame)
 	local OverUIListLayout = Instance.new("UIListLayout",OverScrollingFrame)
-	
+
 	TextButton.MouseButton1Click:Connect(function()
+		for obj,_ in pairs(section.window.extrauiforstuff) do
+			if obj == OverFrame then continue end
+			pcall(function()
+				obj.Visible = false
+			end)
+		end
 		OverFrame.Position = UDim2.new(0,TextButton.AbsolutePosition.X,0,TextButton.AbsolutePosition.Y+TextButton.AbsoluteSize.Y)
 		OverFrame.Size = UDim2.new(0, TextButton.AbsoluteSize.X, 0, utility.mobilenumber(20+(20*max)))
 		OverFrame.Visible = not OverFrame.Visible
 		TextLabel.Text = OverFrame.Visible and "-" or "+"
 	end)
-	
+
 	section.window.block[OverFrame] = true
 	section.window.block[OverScrollingFrame] = true
-	
+
 	OverFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 	OverFrame.BackgroundTransparency = 0.300
 	OverFrame.BorderColor3 = Color3.fromRGB(0, 0, 0)
@@ -927,6 +963,12 @@ function sections:dropdown(props)
 		OverTextButton.TextSize = section.window.textsize
 		OverTextButton.TextXAlignment = Enum.TextXAlignment.Left
 		OverTextButton.MouseButton1Click:Connect(function()
+			for obj,_ in pairs(section.window.extrauiforstuff) do
+				if obj == OverFrame then continue end
+				pcall(function()
+					obj.Visible = false
+				end)
+			end
 			OverFrame.Visible = false
 			TextLabel.Text = OverFrame.Visible and "-" or "+"
 			TextButton.Text = v
@@ -935,9 +977,9 @@ function sections:dropdown(props)
 			end)
 		end)
 	end
-	
+
 	section:updatesize()
-	
+
 	dropdown = {
 		["lib"] = section.lib,
 		["window"] = section.window,
@@ -954,6 +996,7 @@ function sections:dropdown(props)
 end
 
 function sections:multibox(props)
+	props = props or {}
 	local section = self
 
 	local name = props.name or props.Name or props.page or props.Page or props.pagename or props.Pagename or props.PageName or props.pageName or "new ui"
@@ -968,7 +1011,7 @@ function sections:multibox(props)
 	local multibox = {}
 
 	local x = def
-	
+
 	local xxx = {}
 
 	local Frame = Instance.new("Frame",section.content)
@@ -1039,10 +1082,19 @@ function sections:multibox(props)
 	TextLabel_2.TextXAlignment = Enum.TextXAlignment.Left
 
 	local OverFrame = Instance.new("Frame",section.window.screen)
+	
+	section.window.extrauiforstuff[OverFrame] = true
+	
 	local OverScrollingFrame = Instance.new("ScrollingFrame",OverFrame)
 	local OverUIListLayout = Instance.new("UIListLayout",OverScrollingFrame)
 
 	TextButton.MouseButton1Click:Connect(function()
+		for obj,_ in pairs(section.window.extrauiforstuff) do
+			if obj == OverFrame then continue end
+			pcall(function()
+				obj.Visible = false
+			end)
+		end
 		OverFrame.Position = UDim2.new(0,TextButton.AbsolutePosition.X,0,TextButton.AbsolutePosition.Y+TextButton.AbsoluteSize.Y)
 		OverFrame.Size = UDim2.new(0, TextButton.AbsoluteSize.X, 0, utility.mobilenumber(20+(20*max)))
 		OverFrame.Visible = not OverFrame.Visible
@@ -1092,6 +1144,12 @@ function sections:multibox(props)
 		OverTextButton.TextSize = section.window.textsize
 		OverTextButton.TextXAlignment = Enum.TextXAlignment.Left
 		OverTextButton.MouseButton1Click:Connect(function()
+			for obj,_ in pairs(section.window.extrauiforstuff) do
+				if obj == OverFrame then continue end
+				pcall(function()
+					obj.Visible = false
+				end)
+			end
 			TextLabel.Text = OverFrame.Visible and "-" or "+"
 			xxx[v] = not xxx[v]
 			local add = {}
@@ -1130,26 +1188,27 @@ function sections:multibox(props)
 end
 
 function sections:colorpicker(props)
+	props = props or {}
 	local section = self
 	local name = props.name or "new ui"
 	local callback = props.callback or function()end
 	local def = props.def or Color3.fromRGB(255,0,0)
-	
+
 	local x = def
-	
+
 	local h,s,v = x:ToHSV()
-	
+
 	local hsv = {h,s,v}
-	
+
 	local Frame = Instance.new("Frame",section.content)
 	local TextLabel = Instance.new("TextLabel",Frame)
 	local ImageButton = Instance.new("ImageButton",Frame)
 	local UICorner = Instance.new("UICorner",ImageButton)
-	
+
 	section.window.block[Frame] = true
 	section.window.block[TextLabel] = true
 	section.window.block[ImageButton] = true
-	
+
 	local colorpicker = {}
 
 	UICorner.CornerRadius = UDim.new(0.1,0)
@@ -1173,8 +1232,9 @@ function sections:colorpicker(props)
 	ImageButton.Position = UDim2.new(0.842000008, 7, 0.119999997, 0)
 	ImageButton.Size = UDim2.new(0.127, 0, 0.76, 0)
 	ImageButton.AutoButtonColor = false
-	
+
 	local OverFrame = Instance.new("Frame",section.window.screen)
+	section.window.extrauiforstuff[OverFrame] = true
 	local OverFrame_2 = Instance.new("Frame",OverFrame)
 	local OverImageLabel = Instance.new("ImageLabel",OverFrame_2)
 	local OverImageLabel_2 = Instance.new("ImageLabel",OverImageLabel)
@@ -1185,7 +1245,7 @@ function sections:colorpicker(props)
 	OverFrame_2.BackgroundColor3 = Color3.fromHSV(hsv[1],1,1)
 	OverImageLabel_2.Position = UDim2.new(s,0,v,0)
 	OverFrame_3.Position = UDim2.new(0.5,0,h,0)
-	
+
 	section.window.block[OverFrame] = true
 	section.window.block[OverFrame_2] = true
 	section.window.block[OverTextBox] = true
@@ -1198,7 +1258,7 @@ function sections:colorpicker(props)
 	OverFrame.Visible = false
 	OverFrame.Position = UDim2.new(0,Frame.AbsolutePosition.X,0,Frame.AbsolutePosition.Y+Frame.AbsoluteSize.Y)
 	OverFrame.Size = UDim2.new(0, Frame.AbsoluteSize.X, 0, utility.mobilenumber(170))
-	
+
 	game:GetService("RunService").RenderStepped:Connect(function()
 		if OverFrame.Visible then
 			OverFrame.Position = UDim2.new(0,Frame.AbsolutePosition.X,0,Frame.AbsolutePosition.Y+Frame.AbsoluteSize.Y)
@@ -1273,7 +1333,7 @@ function sections:colorpicker(props)
 		callback(x)
 		OverImageLabel_2.Position = UDim2.new(resx,0,resy,0)
 	end
-	
+
 	local draggingColor = false
 	local draggingHue = false
 
@@ -1320,13 +1380,19 @@ function sections:colorpicker(props)
 			end
 		end
 	end)
-	
+
 	ImageButton.MouseButton1Click:Connect(function()
+		for obj,_ in pairs(section.window.extrauiforstuff) do
+			if obj == OverFrame then continue end
+			pcall(function()
+				obj.Visible = false
+			end)
+		end
 		OverFrame.Position = UDim2.new(0,Frame.AbsolutePosition.X,0,Frame.AbsolutePosition.Y+Frame.AbsoluteSize.Y)
 		OverFrame.Size = UDim2.new(0, Frame.AbsoluteSize.X, 0, utility.mobilenumber(170))
 		OverFrame.Visible = not OverFrame.Visible
 	end)
-	
+
 	OverTextBox.FocusLost:Connect(function()
 		local saved = OverTextBox.Text
 		x = utility.from_hex(saved)
@@ -1338,9 +1404,9 @@ function sections:colorpicker(props)
 		OverFrame_3.Position = UDim2.new(0.5,0,h,0)
 		OverTextBox.Text = ""
 	end)
-	
+
 	section:updatesize()
-	
+
 	colorpicker = {
 		["lib"] = self.lib,
 		["button"] = ImageButton
@@ -1361,14 +1427,15 @@ function sections:colorpicker(props)
 end
 
 function sections:textbox(props)
+	props = props or {}
 	local section = self
 	local name = props.name or props.Name or props.page or props.Page or props.pagename or props.Pagename or props.PageName or props.pageName or "new ui"
 	local def = props.def or props.Def or props.default or props.Default or ""
 	local placeholder = props.placeholder or props.Placeholder or props.placeHolder or props.PlaceHolder or props.placeholdertext or props.PlaceHolderText or props.PlaceHoldertext or props.placeHolderText or props.placeHoldertext or props.Placeholdertext or props.PlaceholderText or props.placeholderText or ""
 	local callback = props.callback or props.callBack or props.CallBack or props.Callback or function()end
-	
+
 	local textbox = {}
-	
+
 	local Frame = Instance.new("Frame",section.content)
 	local TextLabel = Instance.new("TextLabel",Frame)
 	local TextBox = Instance.new("TextBox",Frame)
@@ -1411,7 +1478,7 @@ function sections:textbox(props)
 	end)
 
 	UICorner.CornerRadius = UDim.new(0.1, 0)
-	
+
 	textbox = {
 		["lib"] = section.lib,
 		["window"] = section.window
@@ -1428,14 +1495,14 @@ end
 
 function sections:custom(props)
 	local size = props.Size or props.size or 50
-	
+
 	local custom = {}
-	
+
 	local customholder = Instance.new("Frame",self.content)
 	customholder.Size = UDim2.new(1,0,0,utility.mobilenumber(size))
 	customholder.BackgroundTransparency = 1
 	customholder.BorderSizePixel = 0
-	
+
 	self.window.block[customholder] = true
 
 	custom = {
@@ -1444,9 +1511,9 @@ function sections:custom(props)
 		["size"] = size,
 		["window"] = self.window
 	}
-	
+
 	self:updatesize()
-	
+
 	return custom
 end
 
