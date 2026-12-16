@@ -393,6 +393,7 @@ function lib:createwaterwark(props)
 		["window"] = window,
 		["outline"] = outline,
         ["updatetext"] = function(text)
+            params.Text = text
             textlabel.Text = text
             outline.Size = UDim2.new(0, game:GetService("TextService"):GetTextBoundsAsync(params).X + 20, 0, 26)
         end
