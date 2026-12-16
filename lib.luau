@@ -312,7 +312,6 @@ function lib:new(props)
 	setmetatable(window, lib)
 	return window
 end
-
 function lib:setsize(size,ingrovemobile)
 	ingrovemobile = ingrovemobile ~= nil and ingrovemobile or false
 	local window = self
@@ -355,6 +354,52 @@ function lib:delete()
 		end
 	end
 end
+
+function lib:createwaterwark(props)
+    props = props or {}
+	local window = self
+    local text = props.text or "Text"
+    local screen = Instance.new("ScreenGui",cre)
+	screen.Name = tostring(math.random(0,999999))..tostring(math.random(0,999999))
+	screen.ResetOnSpawn = false
+	screen.DisplayOrder = 102
+	screen.ZIndexBehavior = Enum.ZIndexBehavior.Global
+
+    local outline = Instance.new("Frame",screen)
+	local params = Instance.new("GetTextBoundsParams")
+	params.Text = text
+	params.Font = Font.fromEnum(window.font)
+	params.Size = window.textsize
+	params.Width = 10000
+	outline.BackgroundTransparency = 0.1
+	outline.BackgroundColor3 = window.outline.BackgroundColor3
+	outline.Size = UDim2.new(0, game:GetService("TextService"):GetTextBoundsAsync(params).X + 20, 0, 26)
+	local UIShadow = Instance.new("UIShadow",outline)
+	UIShadow.ShowBehindParent = false
+	UIShadow.BlurRadius = UDim.new(0, 20)
+	local UICorner = Instance.new("UICorner",outline)
+	UICorner.CornerRadius = UDim.new(0,6)
+	local textlabel = Instance.new("TextLabel",outline)
+	textlabel.BackgroundTransparency = 1
+	textlabel.Size = UDim2.new(0, 500, 1, 0)
+	textlabel.AnchorPoint = Vector2.new(0.5, 0)
+	textlabel.Position = UDim2.new(0.5, 0, 0, 0)
+	textlabel.Text = text
+	textlabel.TextSize = window.textsize
+	textlabel.Font = window.font
+	textlabel.TextColor3 = Color3.new(1,1,1)
+
+    local waterwark = {
+		["window"] = window,
+		["outline"] = outline,
+        ["updatetext"] = function(text)
+            textlabel.Text = text
+            outline.Size = UDim2.new(0, game:GetService("TextService"):GetTextBoundsAsync(params).X + 20, 0, 26)
+        end
+	}
+	return waterwark
+end
+
 function lib:createframenotification(props)
 	props = props or {}
 	local window = self
