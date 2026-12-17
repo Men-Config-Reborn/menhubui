@@ -374,6 +374,61 @@ function lib:createwaterwark(props)
 	outline.BackgroundTransparency = 0.1
 	outline.BackgroundColor3 = window.outline.BackgroundColor3
 	outline.Size = UDim2.new(0, game:GetService("TextService"):GetTextBoundsAsync(params).X + 20, 0, 26)
+	outline.Position = UDim2.new(0,40,0,40)
+local RunService = game:GetService("RunService")
+
+	local dragging = false
+	local dragStart
+	local startPos
+	local targetPos = outline.Position
+
+	title.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = outline.Position
+			targetPos = outline.Position
+		end
+	end)
+
+	title.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+			or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if not dragging then
+			return
+		end
+
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+			or input.UserInputType == Enum.UserInputType.Touch then
+
+			local delta = input.Position - dragStart
+
+			targetPos = UDim2.new(
+				startPos.X.Scale,
+				math.clamp(
+					startPos.X.Offset + delta.X,
+					outline.Size.X.Offset / 2,
+					screen.AbsoluteSize.X - outline.Size.X.Offset / 2
+				),
+				startPos.Y.Scale,
+				math.clamp(
+					startPos.Y.Offset + delta.Y,
+					outline.Size.Y.Offset / 2,
+					screen.AbsoluteSize.Y - outline.Size.Y.Offset / 2
+				)
+			)
+		end
+	end)
+
+	RunService.RenderStepped:Connect(function(dt)
+		outline.Position = outline.Position:Lerp(targetPos, math.clamp(dt * 20, 0, 1))
+	end)
 	local UIShadow = Instance.new("UIShadow",outline)
 	UIShadow.ShowBehindParent = false
 	UIShadow.BlurRadius = UDim.new(0, 20)
