@@ -382,7 +382,7 @@ local RunService = game:GetService("RunService")
 	local startPos
 	local targetPos = outline.Position
 
-	title.InputBegan:Connect(function(input)
+	outline.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1
 			or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
@@ -392,7 +392,7 @@ local RunService = game:GetService("RunService")
 		end
 	end)
 
-	title.InputEnded:Connect(function(input)
+	outline.InputEnded:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1
 			or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = false
